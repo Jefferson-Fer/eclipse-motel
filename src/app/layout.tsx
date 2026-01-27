@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Playfair_Display, Poppins } from 'next/font/google';
 import type React from 'react';
 import './globals.css';
+import { Toaster } from '@/components/ui/sonner';
+import Providers from './provider';
 
 const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
@@ -51,7 +53,10 @@ export default function RootLayout({
       <body
         className={`${playfairDisplay.variable} ${poppins.variable} bg-background font-body text-foreground antialiased transition-colors`}
       >
-        {children}
+        <Providers>
+          <main>{children}</main>
+        </Providers>
+        <Toaster />
       </body>
     </html>
   );

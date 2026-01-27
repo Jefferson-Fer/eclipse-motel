@@ -12,6 +12,7 @@ import {
   Sparkles,
   Star,
   Sun,
+  Trash,
   Tv,
   Wifi,
   Wind,
@@ -34,4 +35,5 @@ export const Icons = {
   spinner: Loader2,
   view: Eye,
   hide: EyeOff,
+  trash: Trash,
 };

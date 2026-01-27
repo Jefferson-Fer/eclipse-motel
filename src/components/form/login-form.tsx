@@ -1,7 +1,11 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { useAction } from 'next-safe-action/hooks';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { signInPasswordAction } from '@/actions/auth/login-action';
 import { CardHeaderForm } from '@/components/card-header-form';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
@@ -11,6 +15,21 @@ import { LoadingOnButton } from '@/components/ui/loading';
 import { type LoginSchemaType, loginSchema } from '@/validators/signin-validator';
 
 export function LoginForm() {
+  const router = useRouter();
+
+  const { execute, isPending } = useAction(signInPasswordAction, {
+    onSuccess: ({ data }) => {
+      if (data?.redirectTo) {
+        router.push(data.redirectTo);
+      }
+    },
+    onError: () => {
+      toast.error('Falha ao logar', {
+        description: 'Por favor, verifique suas credenciais',
+      });
+    },
+  });
+
   const formMethods = useForm<LoginSchemaType>({
     resolver: zodResolver(loginSchema),
   });
@@ -26,7 +45,7 @@ export function LoginForm() {
         description="Preencha o formulário para acessar sua conta."
       />
       <Form {...formMethods}>
-        <form className="grid gap-4">
+        <form onSubmit={formMethods.handleSubmit(execute)} className="grid gap-4">
           <InputForm name="email" label="E-mail" type="email" placeholder="meu@email.com" />
           <InputForm name="password" label="Senha" type="password" placeholder="****" toogleView />
 
@@ -39,9 +58,9 @@ export function LoginForm() {
             Esqueceu sua senha?
           </ButtonLink>
 
-          <Button type="submit" className="w-full" disabled={isSubmitting || !isValid}>
+          <Button type="submit" className="w-full" disabled={isSubmitting || !isValid || isPending}>
             <LoadingOnButton
-              isLoading={isSubmitting}
+              isLoading={isPending}
               defaultText="Entrar"
               onActionText="Entrando..."
             />
