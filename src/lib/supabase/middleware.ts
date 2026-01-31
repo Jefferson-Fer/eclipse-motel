@@ -30,7 +30,7 @@ export async function updateSession(request: NextRequest) {
 
   const paths = {
     signInAccount: '/login',
-    signInOdin: '/ares/login',
+    signInAres: '/ares/login',
     private: ['/ares', '/api/', '/conta'],
     guest: ['/recuperar-senha', '/nova-senha'],
     api: ['/api/'],
@@ -45,10 +45,10 @@ export async function updateSession(request: NextRequest) {
   const isPrivatePath = isPath(paths.private);
   const isGuestPath = isPath(paths.guest);
   const isApiPath = isPath(paths.api);
-  const isSignInPath = isPath([paths.signInAccount, paths.signInOdin]);
+  const isSignInPath = isPath([paths.signInAccount, paths.signInAres]);
 
   const redirects = {
-    odin: paths.signInOdin,
+    ares: paths.signInAres,
     account: paths.signInAccount,
   };
 
@@ -91,9 +91,9 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (hasNoUserAndPrivatePath && !isSignInPath) {
-    if (atPath('/odin')) {
+    if (atPath('/ares')) {
       const url = request.nextUrl.clone();
-      url.pathname = redirects.odin;
+      url.pathname = redirects.ares;
       return NextResponse.redirect(url);
     }
 

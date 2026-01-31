@@ -13,5 +13,5 @@ export const signUpConfirmationAction = actionClientWithMeta
   .stateAction(async ({ parsedInput: params }) => {
     await signUpConfirmationQuery(params);
 
-    return { redirectTo: `${getURL()}sign-in` };
+    return { redirectTo: `${getURL()}login` };
   });

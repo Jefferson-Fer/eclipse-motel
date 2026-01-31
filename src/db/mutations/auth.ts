@@ -25,7 +25,7 @@ export const recoverPasswordQuery = async ({
   token,
 }: validators.RecoverPasswordSchemaType) => {
   const supabase = await createServerClient({ admin: true });
-  const redirectTo = '/sign-in';
+  const redirectTo = '/login';
 
   const { data: session, error: sessionError } = await supabase.auth.exchangeCodeForSession(token);
 

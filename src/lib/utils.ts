@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { TypeProfile } from '@/generated/prisma/enums';
+import { AresNavigation, ContaNavigation } from './config/navigation';
 import { env } from './env';
 
 export function cn(...inputs: ClassValue[]) {
@@ -44,4 +45,58 @@ export function toTitleCase(str: string) {
 
 export const logger = (message: string, params?: unknown) => {
   console.log(message, params);
+};
+
+export const makeBreadcrumbByKeys = (keys: string[], type: 'ares' | 'conta') => {
+  const path = keys
+    .map((key) =>
+      type === 'ares'
+        ? AresNavigation.find((item) => item.key === key)
+        : ContaNavigation.find((item) => item.key === key)
+    )
+    .filter(Boolean);
+
+  return path.map((item) => ({
+    label: item!.label,
+    href: item!.href,
+  }));
+};
+
+function escapeRegexLiteral(input: string) {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hrefToRegex(hrefPattern: string) {
+  // Example: "/conta/clientes/[id]" -> ^/conta/clientes/[^/]+$
+  const parts = hrefPattern.split('/').filter(Boolean);
+  const regexParts = parts.map((part) =>
+    part.startsWith('[') && part.endsWith(']') ? '[^/]+' : escapeRegexLiteral(part)
+  );
+  return new RegExp(`^/${regexParts.join('/')}$`);
+}
+
+export const makeBreadcrumbKeysByPathname = (pathname: string, type: 'ares' | 'conta') => {
+  const nav = type === 'ares' ? AresNavigation : ContaNavigation;
+
+  // Build a map from href -> key for quick lookup.
+  const items = nav.map((item) => ({
+    key: item.key,
+    href: item.href,
+    regex: hrefToRegex(item.href),
+  }));
+
+  // Create progressive prefixes from pathname:
+  // "/conta/clientes/123" -> ["/conta", "/conta/clientes", "/conta/clientes/123"]
+  const cleanPath = pathname.split('?')[0]!.split('#')[0]!;
+  const segments = cleanPath.split('/').filter(Boolean);
+  const prefixes = segments.map((_, idx) => `/${segments.slice(0, idx + 1).join('/')}`);
+
+  const keys: string[] = [];
+  for (const prefix of prefixes) {
+    const match = items.find((i) => i.regex.test(prefix));
+    if (match) keys.push(match.key);
+  }
+
+  // Deduplicate while preserving order.
+  return [...new Set(keys)];
 };
